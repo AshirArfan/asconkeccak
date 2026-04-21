@@ -1,0 +1,41 @@
+program: starting GUI (debug enabled)
+init: creating main window
+init: lifted and set topmost temporarily
+init: geometry set to 900x600+510+300 (screen 1920x1200)
+program: entering mainloop
+event: <FocusIn>
+event: <Map> (window mapped)
+event: <Visibility>
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Map> (window mapped)
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+event: <Visibility>
+program: exited mainloop

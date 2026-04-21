@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mainframe Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="scanlines"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">MAINFRAME</div>
+        <div class="brand-sub">Reconfigurable Crypto Lab</div>
+      </div>
+      <div class="controls">
+        <button id="toggleAlgo" class="hacker-btn">Switch to Keccak</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="dashboard">
+        <div class="panel-head">
+          <h2>State-Machine Dashboard</h2>
+          <div class="status">
+            <span class="status-label">Active Primitive</span>
+            <span id="algoLabel" class="status-value">ASCON</span>
+          </div>
+        </div>
+
+        <div class="session-bar">
+          <div id="runState" class="session-pill">Idle</div>
+          <div id="sessionBackend" class="session-pill ghost">Backend: ASCON</div>
+          <div id="sessionSnapshots" class="session-pill ghost">Snapshots: 0</div>
+        </div>
+
+        <div class="crypto-controls">
+          <div class="control-group">
+            <label for="backendSelect">Backend</label>
+            <select id="backendSelect">
+              <option value="ascon">Ascon</option>
+              <option value="keccak">Keccak</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="keyInput">Key (hex, 16B)</label>
+            <input id="keyInput" type="text" placeholder="32 hex chars" />
+          </div>
+          <div class="control-group">
+            <label for="nonceInput">Nonce (hex, 16B)</label>
+            <input id="nonceInput" type="text" placeholder="32 hex chars" />
+          </div>
+          <div class="control-group">
+            <label for="adInput">Associated Data</label>
+            <input id="adInput" type="text" value="header" />
+          </div>
+          <div class="control-group">
+            <label for="ptInput">Plaintext</label>
+            <input id="ptInput" type="text" value="hello world" />
+          </div>
+          <div class="control-actions">
+            <button id="generateBtn" class="hacker-btn">Generate Key/Nonce</button>
+            <button id="encryptBtn" class="hacker-btn">Encrypt</button>
+            <button id="decryptBtn" class="hacker-btn">Decrypt</button>
+          </div>
+          <div class="output-group">
+            <label for="cipherOutput">Ciphertext + Tag</label>
+            <textarea id="cipherOutput" rows="2" readonly></textarea>
+          </div>
+          <div class="output-group">
+            <label for="decryptOutput">Decrypt Result</label>
+            <textarea id="decryptOutput" rows="2" readonly></textarea>
+          </div>
+        </div>
+
+        <div id="stateContainer" class="state-container">
+          <div class="state-grid" id="stateGrid"></div>
+          <div class="hud-tooltip" id="hudTooltip"></div>
+          <div class="lane-strip" id="laneStrip"></div>
+          <div class="bit-view" id="bitView"></div>
+        </div>
+
+        <div class="snapshot-controls">
+          <button id="prevSnapshot" class="hacker-btn small">Prev Snapshot</button>
+          <button id="nextSnapshot" class="hacker-btn small">Next Snapshot</button>
+          <button id="autoPlay" class="hacker-btn ghost">Auto Play</button>
+          <div class="snapshot-range">
+            <input id="snapshotRange" type="range" min="0" max="0" value="0" />
+          </div>
+          <div class="snapshot-speed">
+            <label for="speedSelect">Speed</label>
+            <select id="speedSelect">
+              <option value="800">Fast</option>
+              <option value="1200" selected>Normal</option>
+              <option value="1800">Slow</option>
+            </select>
+          </div>
+          <label class="toggle">
+            <input id="overlayToggle" type="checkbox" checked />
+            <span>xor overlay</span>
+          </label>
+          <button id="exportBtn" class="hacker-btn small">Export PNG</button>
+          <span id="snapshotLabel" class="snapshot-label">Snapshot: -</span>
+        </div>
+
+        <div class="bin-viewer">
+          <div class="panel-head small">
+            <h3>Bin-Viewer (Bit-Stream)</h3>
+            <div class="legend">
+              <span class="legend-item zero">0</span>
+              <span class="legend-item one">1</span>
+              <span class="legend-item delta">Delta</span>
+            </div>
+          </div>
+          <div id="binLanes" class="bin-lanes"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="terminal-log">
+          <div class="panel-head small">
+            <h3>Terminal Log</h3>
+          </div>
+          <div class="log-stream" id="logStream">
+            <div>[14:02:01] INITIALIZING PERMUTATION: p_a (12 rounds)</div>
+            <div>[14:02:01] CONSTANT ADDITION: c[0] = 0x4b</div>
+            <div>[14:02:02] SUBSTITUTION LAYER: Applying S-box...</div>
+            <div>[14:02:02] DOMAIN EXPANSION: 24 -> 1+63 [SUCCESS]</div>
+          </div>
+        </div>
+
+        <div class="flow-panel">
+          <div class="panel-head small">
+            <h3>Flow Details</h3>
+          </div>
+          <pre id="flowDetails" class="flow-details">No snapshot loaded.</pre>
+        </div>
+        <div class="advanced-panel">
+          <div class="panel-head small">
+            <h3>Advanced</h3>
+            <button id="advancedToggle" class="hacker-btn small ghost">Show</button>
+          </div>
+          <div id="advancedContent" class="advanced-content collapsed">
+            <div class="telemetry-panel">
+              <div class="panel-head small">
+                <h3>Telemetry</h3>
+              </div>
+              <div class="telemetry-grid">
+                <div class="telemetry-card">
+                  <span>Snapshots</span>
+                  <strong id="telemetrySnapshots">0</strong>
+                </div>
+                <div class="telemetry-card">
+                  <span>Backend</span>
+                  <strong id="telemetryBackend">ASCON</strong>
+                </div>
+                <div class="telemetry-card">
+                  <span>AD Bytes</span>
+                  <strong id="telemetryAd">0</strong>
+                </div>
+                <div class="telemetry-card">
+                  <span>PT Bytes</span>
+                  <strong id="telemetryPt">0</strong>
+                </div>
+                <div class="telemetry-card">
+                  <span>CT Bytes</span>
+                  <strong id="telemetryCt">0</strong>
+                </div>
+                <div class="telemetry-card">
+                  <span>Tag</span>
+                  <strong id="telemetryTag">--</strong>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="phase-panel">
+              <div class="panel-head small">
+                <h3>Phase Map</h3>
+              </div>
+              <div id="phaseList" class="phase-list"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Ghost Signal: 24.1 MHz</span>
+      <span>Uptime: 00:42:19</span>
+    </footer>
+
+    <!-- Optional ambient audio: add a file and uncomment below -->
+    <!-- <audio id="ambient" src="audio/server-hum.mp3" autoplay loop></audio> -->
+
+    <script src="app.js"></script>
+  </body>
+</html>
